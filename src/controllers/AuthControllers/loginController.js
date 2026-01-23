@@ -1,5 +1,9 @@
+import {
+  signAccessToken,
+  signRefreshToken,
+} from "../../utils/helpers/tokens/tokensHelper.js";
+
 import bcrypt from "bcryptjs";
-import jwt from "jsonwebtoken";
 import prisma from "../../config/db.js";
 
 export const handleSignin = async (req, res) => {
@@ -33,21 +37,17 @@ export const handleSignin = async (req, res) => {
   }
 
   // 4) create token
-  const token = jwt.sign(
-    { userId: user.id, email: user.email },
-    process.env.JWT_SECRET,
-    { expiresIn: "24h" },
-  );
 
+  const accessToken = signAccessToken(user);
+  const refreshToken = signRefreshToken(user);
   // 5) return response (do NOT send password back)
   return res.json({
     success: true,
     message: "Login successful",
-    user: {
-      id: user.id,
-      name: user.name,
-      email: user.email,
-      token,
+    data: {
+      user: { ...user },
+      accessToken,
+      refreshToken,
     },
   });
 };

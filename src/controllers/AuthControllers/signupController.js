@@ -4,7 +4,6 @@ import {
 } from "../../services/AuthServices/signupServices.js";
 
 import bcrypt from "bcryptjs";
-import jwt from "jsonwebtoken";
 
 export const handleSignup = async (req, res) => {
   const { name, email, password } = req.body;
@@ -31,17 +30,15 @@ export const handleSignup = async (req, res) => {
   const hashedPassword = await bcrypt.hash(password, 10);
 
   const user = await handleSignupServices(name, email, hashedPassword);
-  const token = jwt.sign(
-    { userId: user.id, email: user.email },
-    process.env.JWT_SECRET,
-    { expiresIn: "24h" },
-  );
+  // const accessToken = signAccessToken(user);
+  // const refreshToken = signRefreshToken(user);
   return res.status(201).json({
     success: true,
     message: "User created successfully",
-    user: {
+    data: {
       ...user,
-      token,
+      // accessToken,
+      // refreshToken,
     },
   });
 };

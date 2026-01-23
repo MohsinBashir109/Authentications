@@ -5,24 +5,17 @@ export const authMiddleware = (req, res, next) => {
   const [type, token] = authHeader.split(" ");
 
   if (type !== "Bearer" || !token) {
-    return res.status(401).json({
-      success: false,
-      message: "Token missing. Send: Authorization: Bearer <token>",
-    });
+    return res.status(401).json({ success: false, message: "Token missing" });
   }
 
   try {
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
-    req.user = decoded; // { userId, email, role... }
-    return next();
-  } catch (err) {
-    // Optional: differentiate expired vs invalid
-    const message =
-      err.name === "TokenExpiredError" ? "Token expired" : "Invalid token";
-
-    return res.status(401).json({
-      success: false,
-      message,
-    });
+    const decoded = jwt.verify(token, process.env.JWT_ACCESS_SECRET);
+    if (decoded.type !== "access") throw new Error("Not access token");
+    req.user = decoded;
+    next();
+  } catch {
+    return res
+      .status(401)
+      .json({ success: false, message: "Invalid or expired access token" });
   }
 };
